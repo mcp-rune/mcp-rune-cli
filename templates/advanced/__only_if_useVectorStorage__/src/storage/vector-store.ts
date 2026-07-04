@@ -12,7 +12,7 @@
 
 import type { Pool } from 'pg'
 import { vectorStorage } from '@mcp-rune/mcp-rune/runtime'
-import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
+import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/integrations/pgvector'
 
 export function enableVectorStorage(pool: Pool): void {
   vectorStorage.initVectorStorage({

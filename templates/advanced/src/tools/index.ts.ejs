@@ -5,6 +5,8 @@
  *
  * The library's `ToolRegistry` already handles capability gating:
  *   - `requiresVectorStorage`: skipped when vector storage isn't configured.
+ *   - `requiresAnalysisStorage`: skipped when analysis storage isn't enabled
+ *     (the analysis_* family; gated independently from operation memory).
  *   - `requiresDomainRegistry`: skipped when no `domainRegistry` is passed.
  *   - `requiresPromptRegistry`: skipped when no `promptRegistry` is passed.
  * The profile filter layers on top of that with per-deployment allow/deny lists.
@@ -128,6 +130,10 @@ export function createToolRegistry(deps: CreateToolRegistryDeps): ToolRegistry {
     promptRegistry: deps.promptRegistry,
     domainRegistry: deps.domainRegistry ?? undefined,
     vectorStorageEnabled: vectorStorage.isVectorStorageEnabled(),
+    // The analysis_* family gates on its own flag as of mcp-rune 0.107.0
+    // (ADR 0016). This server provisions the `analysis` migrations and the
+    // pgvector adapter together, so the same runtime signal drives both.
+    analysisStorageEnabled: vectorStorage.isVectorStorageEnabled(),
     createApiClient
   })
 }

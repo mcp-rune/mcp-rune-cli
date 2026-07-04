@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.11.2] - 2026-07-04
+
+### Changed
+
+- **Templates track `@mcp-rune/mcp-rune` 0.107.0.** The scaffolded `mcpRuneVersion` default moves `^0.105.1` → `^0.107.0` (`src/commands/add-model.ts`, `src/render/copy-tree.ts`), so `rune new` and `rune add-model` generate projects on the framework's epic #348 release (typed error taxonomy at the DataLayer seam, record-level semantic search, edge-graph path queries, registry-level search config, automatic boot validation, and several pre-1.0 BREAKING clean-ups).
+- **Advanced template adapted to the two BREAKING changes that touch generated code.** pgvector adapter subpath `runtime/vendor/pgvector` → `runtime/integrations/pgvector` (ADR 0005) in `templates/advanced/__only_if_useVectorStorage__/src/storage/vector-store.ts` and `templates/advanced/src/config.ts.ejs`; and `analysisStorageEnabled` wired into the advanced template's `ToolRegistry` (ADR 0016) — the `analysis_*` family now gates on its own flag, driven from the same `vectorStorage.isVectorStorageEnabled()` signal that provisions the pgvector adapter.
+
+[0.11.2]: https://github.com/mcp-rune/mcp-rune-cli/compare/v0.11.1...v0.11.2
+
 ## [0.11.0] - 2026-06-10
 
 ### Removed
