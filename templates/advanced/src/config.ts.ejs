@@ -18,7 +18,7 @@ import { errorTracking, logger as frameworkLogger, tracing, vectorStorage } from
 <% } else { -%>
 import { errorTracking, logger, tracing, vectorStorage } from '@mcp-rune/mcp-rune/runtime'
 <% } -%>
-import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/vendor/pgvector'
+import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/integrations/pgvector'
 import { assertMigrationsCurrent, type Feature } from '@mcp-rune/mcp-rune/db/migrations'
 
 import { configSchema } from '../config/schema.js'
