@@ -159,10 +159,7 @@ export interface BackendConfig {
 export function requireBackend(backend: BackendConfig): BackendConfig {
   if (!backend.resource && !backend.audience) {
     throw new Error(
-      [
-        'Configuration errors (1):',
-        '  - oauth.backend: set BACKEND_RESOURCE (the backend API\'s resource URI) or BACKEND_AUDIENCE (its audience), naming the API the tools call',
-      ].join('\n')
+      'oauth.backend: set BACKEND_RESOURCE (the backend API\'s resource URI) or BACKEND_AUDIENCE (its audience), naming the API the tools call'
     )
   }
   return backend
