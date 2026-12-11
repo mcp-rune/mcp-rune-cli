@@ -38,6 +38,14 @@
 <% if (usePinoLogger) { -%>
     "pino": "^9.5.0",
 <% } -%>
+<% if (useSentry) { -%>
+    "@sentry/node": "^11.0.0",
+<% } -%>
+<% if (useLangfuse) { -%>
+    "@langfuse/otel": "^6.0.0",
+    "@langfuse/tracing": "^6.0.0",
+    "@opentelemetry/sdk-node": ">=0.220.0 <0.300.0",
+<% } -%>
     "pg": "^8.18.0"
   },
   "devDependencies": {

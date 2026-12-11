@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-11
+
+### Fixed
+
+- **A scaffolded OAuth project starts.** `@mcp-rune/mcp-rune` 0.108.0 refuses to construct `HttpServer` in OAuth mode without a way to obtain a token for the backend, since the MCP authorization specification forbids passing on the client's token, and the OAuth template built its `OAuthService` with none. The template now reads `BACKEND_RESOURCE` or `BACKEND_AUDIENCE`, and optional `BACKEND_SCOPE`, into `oauth.backend` (`config/schema.ts`, `src/config.ts`); the server obtains a token for that backend by RFC 8693 token exchange. `.env.example` lists the three with what the authorization server must allow, and the HTTP server refuses to start with neither set, naming both variables (mcp-rune/mcp-rune#458).
+- **Upgrading an OAuth project scaffolded by an earlier CLI.** The CLI never regenerates an existing project, so one scaffolded with OAuth by 0.11.x or earlier fails at start with `HttpServer in OAuth mode needs a way to obtain a token for the backend` once it moves to `@mcp-rune/mcp-rune` 0.108.0. Moving it takes three changes: pass `backend` to its `OAuthService`, for example from `BACKEND_RESOURCE` or `BACKEND_AUDIENCE` as the generated `config/schema.ts` and `src/config.ts` do; allow its client the token-exchange grant at the authorization server; and drop its `_setAdapter` and `PostgresqlAdapter` imports. The framework's 0.108.0 Security entry covers the rest.
+
+### Changed
+
+- **Templates track `@mcp-rune/mcp-rune` 0.108.0** (protocol revisions 2026-07-28 and 2025-11-25 on MCP SDK 2.x). The scaffolded `mcpRuneVersion` default moves `^0.107.0` → `^0.108.0` (`src/render/copy-tree.ts`, `src/commands/add-model.ts`), and the templates follow each BREAKING entry of that release that reaches generated code:
+  - The `createServer` callback of both presets takes `McpServerRequest` and spreads it into `createServer`, with no `sessionId`. The advanced preset passed `transport: 'stdio'` on every HTTP request; the request's own transport now reaches the server.
+  - The OAuth preset no longer imports `_setAdapter` and `PostgresqlAdapter`, removed with the framework's token store, which made a 0.108.0 OAuth project fail to type-check. `DATABASE_URL` is described as the analysis module's store.
+  - `initErrorTracking` and `initTracing` are awaited and given `SENTRY_DSN` and the Langfuse keys from the loaded configuration, where the template relied on the vendors reading the environment. Choosing `sentry` or `langfuse` adds the framework's optional peer packages (`@sentry/node`; `@langfuse/otel`, `@langfuse/tracing`, `@opentelemetry/sdk-node@>=0.220.0 <0.300.0`) to the generated `package.json`.
+  - A rejected `HttpServer.start()` or `StdioServer.start()` ends the process with the error.
+- **README** — the MCP SDK badge reads 2.x.
+
+### Tests
+
+- `scaffold-typecheck.spec.ts` runs each variant's own `typecheck`, `build` and `test` scripts against the published framework, and adds static-token HTTP and Sentry plus Langfuse variants.
+- `oauth-backend.spec.ts` starts a scaffolded OAuth server: with `BACKEND_AUDIENCE` it answers `/health`, and with neither backend variable it exits naming both.
+
+[0.12.0]: https://github.com/mcp-rune/mcp-rune-cli/compare/v0.11.2...v0.12.0
+
 ## [0.11.2] - 2026-07-04
 
 ### Changed

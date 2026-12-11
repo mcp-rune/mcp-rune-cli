@@ -34,7 +34,7 @@ export async function observability(ctx: Ctx): Promise<void> {
       message: 'Error tracking?',
       options: [
         { value: 'none', label: 'none — no DSN configured' },
-        { value: 'sentry', label: 'sentry — pre-populate SENTRY_DSN in .env.example' },
+        { value: 'sentry', label: 'sentry — install @sentry/node and add SENTRY_DSN to .env.example' },
       ],
       initialValue: 'none',
     });
@@ -47,7 +47,7 @@ export async function observability(ctx: Ctx): Promise<void> {
       message: 'Tracing?',
       options: [
         { value: 'none', label: 'none — no tracing backend configured' },
-        { value: 'langfuse', label: 'langfuse — pre-populate LANGFUSE_* keys in .env.example' },
+        { value: 'langfuse', label: 'langfuse — install @langfuse/otel, @langfuse/tracing and @opentelemetry/sdk-node, add LANGFUSE_* keys to .env.example' },
       ],
       initialValue: 'none',
     });

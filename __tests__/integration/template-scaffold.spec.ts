@@ -65,7 +65,7 @@ describe('copyOfflineTemplate', () => {
 
     const pkg = JSON.parse(readFileSync(join(outDir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('bookshelf-mini');
-    expect(pkg.dependencies['@mcp-rune/mcp-rune']).toBe('^0.73.2');
+    expect(pkg.dependencies['@mcp-rune/mcp-rune']).toBe('^0.108.0');
   });
 
   it('throws when the source directory does not exist', async () => {

@@ -7,9 +7,9 @@
 
 import { loadConfig, readPackageInfo, StartupTracker } from '@mcp-rune/mcp-rune/core'
 import { createPromptCache } from '@mcp-rune/mcp-rune/prompts'
-import { createServer as createServerFactory } from '@mcp-rune/mcp-rune/server'
+import { createServer as createServerFactory, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
 <% if (hasHttp && !useStaticTokenAuth) { -%>
-import { _setAdapter, OAuthService, PostgresqlAdapter } from '@mcp-rune/mcp-rune/oauth2'
+import { OAuthService } from '@mcp-rune/mcp-rune/oauth2'
 <% } -%>
 <% if (usePinoLogger) { -%>
 // Your app logs via Pino (below), but mcp-rune's internals log via the
@@ -21,7 +21,11 @@ import { errorTracking, logger, tracing, vectorStorage } from '@mcp-rune/mcp-run
 import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/integrations/pgvector'
 import { assertMigrationsCurrent, type Feature } from '@mcp-rune/mcp-rune/db/migrations'
 
+<% if (hasHttp && !useStaticTokenAuth) { -%>
+import { type BackendConfig, configSchema, requireBackend } from '../config/schema.js'
+<% } else { -%>
 import { configSchema } from '../config/schema.js'
+<% } -%>
 import { closeDatabase, initDatabase } from './db.js'
 <% if (withDomain) { -%>
 import { createDomainRegistry } from './domain/registry.js'
@@ -47,6 +51,7 @@ interface AppConfig {
     clientId: string
     clientSecret: string
     scopes: string
+    backend: BackendConfig
   }
 <% } -%>
   database: { url: string | undefined }
@@ -122,19 +127,21 @@ export const config = startup.phase('config', 'Load configuration', (log) => {
 
 const isProduction = config.runtime.environment === 'production'
 
-startup.phase('error-tracking', 'Error tracking', () => {
-  // Vendor (Sentry) reads SENTRY_DSN + NODE_ENV from env directly; the
-  // public option type here is intentionally narrow.
-  errorTracking.initErrorTracking({
+// Each integration stays off without its keys, and rejects naming the
+// `npm install` line when given keys without its optional packages.
+await startup.phaseAsync('error-tracking', 'Error tracking', async () => {
+  await errorTracking.initErrorTracking({
+    dsn: config.errorTracking.sentryDsn,
+    environment: config.runtime.environment,
     serviceName: SERVER_NAME,
     version: SERVER_VERSION
   })
 })
 
-startup.phase('tracing', 'Tracing', () => {
-  // Vendor (Langfuse) reads LANGFUSE_PUBLIC_KEY + LANGFUSE_SECRET_KEY from
-  // env directly; the public option type here is intentionally narrow.
-  tracing.initTracing({
+await startup.phaseAsync('tracing', 'Tracing', async () => {
+  await tracing.initTracing({
+    publicKey: config.tracing.langfusePublicKey,
+    secretKey: config.tracing.langfuseSecretKey,
     serviceName: SERVER_NAME,
     version: SERVER_VERSION
   })
@@ -156,11 +163,6 @@ await startup.phaseAsync('database', 'Database', async (log) => {
   if (config.analysis.enabled) features.push('analysis')
   await assertMigrationsCurrent(pool, { features })
 
-<% if (hasHttp && !useStaticTokenAuth) { -%>
-  _setAdapter(new PostgresqlAdapter({ pool }))
-  log.debug('OAuth token store connected')
-
-<% } -%>
   if (config.analysis.enabled) {
     vectorStorage.initVectorStorage({
       adapter: createPgvectorAdapter({ pool }),
@@ -179,6 +181,7 @@ export function createOAuthService({ redirectUri }: { redirectUri: string }): OA
     clientSecret: config.oauth.clientSecret,
     redirectUri,
     scopes: config.oauth.scopes,
+    backend: requireBackend(config.oauth.backend),
     isProduction
   })
 }
@@ -224,22 +227,13 @@ export const mcpConfig = {
   promptRegistry,
   closeDatabase,
 
-  createServer({
-    sessionId: _sessionId,
-    getAccessToken
-  }: {
-    sessionId: string
-    transport: string
-    getAccessToken: () => Promise<string>
-  }) {
+  createServer(request: McpServerRequest) {
     return createServerFactory({
       name: SERVER_NAME,
       version: SERVER_VERSION,
-      sessionId: _sessionId,
-      transport: 'stdio',
+      ...request,
       toolRegistry,
-      promptRegistry,
-      getAccessToken
+      promptRegistry
     })
   }
 }

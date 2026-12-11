@@ -6,7 +6,11 @@ MCP server scaffolded with [`@mcp-rune/create`](https://github.com/mcp-rune/mcp-
 
 ```bash
 cp .env.example .env
-# fill in OAUTH_*, etc.
+<% if (hasHttp && !useStaticTokenAuth) { -%>
+# fill in OAUTH_* and BACKEND_RESOURCE or BACKEND_AUDIENCE, etc.
+<% } else { -%>
+# fill in the values your transport needs
+<% } -%>
 npm install
 <% if (hasHttp) { -%>
 npm run start              # production default — HTTP + OAuth (alias for start:remote)

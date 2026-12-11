@@ -1,7 +1,7 @@
 /**
- * Scaffold-and-typecheck smoke. For each preset, renders the template into
- * a temp dir, npm-installs `@mcp-rune/mcp-rune` from public npm, and runs
- * `tsc --noEmit`.
+ * Scaffold smoke. For each preset variant, renders the template into a temp
+ * dir, npm-installs `@mcp-rune/mcp-rune` from public npm, and runs the
+ * generated project's own `typecheck`, `build` and `test` scripts.
  *
  * This catches "templates are out of sync with the published library" the
  * moment the renderer emits files whose types no longer line up — the same
@@ -9,7 +9,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -104,6 +104,27 @@ describe('scaffold typecheck smoke', () => {
       }
     },
     {
+      name: 'advanced-http-static-token',
+      answers: {
+        projectName: 'smoke-advanced-http-static-token',
+        preset: 'advanced',
+        models: 'Book',
+        transport: 'http',
+        serverAuth: 'static-token'
+      }
+    },
+    {
+      name: 'advanced-sentry-langfuse',
+      answers: {
+        projectName: 'smoke-advanced-sentry-langfuse',
+        preset: 'advanced',
+        models: 'Book',
+        transport: 'both',
+        errorTracking: 'sentry',
+        tracing: 'langfuse'
+      }
+    },
+    {
       name: 'advanced-with-domain',
       answers: {
         projectName: 'smoke-advanced-with-domain',
@@ -116,7 +137,7 @@ describe('scaffold typecheck smoke', () => {
 
   for (const { name, answers } of variants) {
     const presetDir = answers.preset ?? 'simple'
-    it(`${name} variant compiles cleanly with tsc --noEmit`, async () => {
+    it(`a ${name} project installs, type-checks, builds and passes its own tests`, async () => {
       const outDir = mkdtempSync(join(tmpdir(), `rune-tc-${name}-`))
       try {
         const templateUrl = new URL(`templates/${presetDir}/`, REPO_ROOT)
@@ -136,15 +157,15 @@ describe('scaffold typecheck smoke', () => {
           throw new Error(`npm install failed:\n${install.stdout}`)
         }
 
-        if (existsSync(join(outDir, 'tsconfig.json'))) {
-          const tc = exec('npx', ['tsc', '--noEmit'], outDir)
-          if (tc.status !== 0) {
-            throw new Error(`tsc reported errors:\n${tc.stdout}`)
+        for (const script of ['typecheck', 'build', 'test']) {
+          const run = exec('npm', ['run', script], outDir)
+          if (run.status !== 0) {
+            throw new Error(`npm run ${script} failed:\n${run.stdout}`)
           }
         }
       } finally {
         rmSync(outDir, { recursive: true, force: true })
       }
-    }, 180_000)
+    }, 600_000)
   }
 })

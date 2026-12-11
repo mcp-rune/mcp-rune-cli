@@ -42,6 +42,20 @@ export const configSchema = {
       default: 'read write',
       doc: 'OAuth2 scopes',
     },
+    backend: {
+      resource: {
+        env: 'BACKEND_RESOURCE',
+        doc: 'Resource URI of the backend API the tools call (this or BACKEND_AUDIENCE)',
+      },
+      audience: {
+        env: 'BACKEND_AUDIENCE',
+        doc: 'Audience of the backend API the tools call (this or BACKEND_RESOURCE)',
+      },
+      scope: {
+        env: 'BACKEND_SCOPE',
+        doc: 'Scope requested for the backend token (optional)',
+      },
+    },
   },
 
 <% } -%>
@@ -49,7 +63,7 @@ export const configSchema = {
     url: {
       env: 'DATABASE_URL',
       sensitive: true,
-      doc: 'PostgreSQL connection string (optional; enables OAuth token persistence + analysis)',
+      doc: 'PostgreSQL connection string (optional; the analysis module stores its vectors here)',
     },
   },
 
@@ -129,3 +143,25 @@ export const configSchema = {
     },
   },
 } satisfies ConfigSchema;
+<% if (hasHttp && !useStaticTokenAuth) { -%>
+
+export interface BackendConfig {
+  resource: string | undefined
+  audience: string | undefined
+  scope: string | undefined
+}
+
+/**
+ * The backend the OAuth server obtains tokens for, by RFC 8693 token exchange
+ * of each client's token. The server never passes the client's token on, so
+ * it refuses to start without one.
+ */
+export function requireBackend(backend: BackendConfig): BackendConfig {
+  if (!backend.resource && !backend.audience) {
+    throw new Error(
+      'oauth.backend: set BACKEND_RESOURCE (the backend API\'s resource URI) or BACKEND_AUDIENCE (its audience), naming the API the tools call'
+    )
+  }
+  return backend
+}
+<% } -%>

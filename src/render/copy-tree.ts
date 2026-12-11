@@ -150,7 +150,7 @@ function makeVars(answers: Answers): TemplateVars {
     toolClasses: answers.toolClasses ?? [],
     promptStrategies: answers.promptStrategies ?? {},
     models: normalizeModels(answers.models),
-    mcpRuneVersion: answers.mcpRuneVersion ?? '^0.107.0',
+    mcpRuneVersion: answers.mcpRuneVersion ?? '^0.108.0',
     nodeEngine: answers.nodeEngine ?? '>=24.0.0',
   };
 }
