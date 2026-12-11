@@ -96,7 +96,7 @@ rune inspect                Open MCP Inspector against the current project
 ## Presets
 
 - **simple** — stdio transport, no DB, CRUD on declared models. `npm install && npm run start:local`.
-- **advanced** — HTTP + OAuth, optional analysis (Docker pgvector), domain workflows, MCP Apps (the framework's default find, show, new and edit views, unless `--no-apps`), profiles.
+- **advanced** — HTTP + OAuth, optional analysis (Docker pgvector), domain workflows, MCP Apps (the framework's default find, show, view selection, new and edit views, unless `--no-apps`), profiles.
 
 ### Database setup during `rune new`
 

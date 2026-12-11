@@ -11,7 +11,7 @@ export async function apps(ctx: Ctx): Promise<void> {
   if (ctx.apps !== undefined) return;
 
   const value = await confirm({
-    message: 'Serve the default MCP Apps (find, show, new and edit views)?',
+    message: 'Serve the default MCP Apps (find, show, view selection, new and edit views)?',
     initialValue: true,
   });
   bailIfCancel(value);
