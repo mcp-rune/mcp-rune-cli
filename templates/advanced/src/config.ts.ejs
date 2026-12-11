@@ -21,7 +21,11 @@ import { errorTracking, logger, tracing, vectorStorage } from '@mcp-rune/mcp-run
 import { createPgvectorAdapter } from '@mcp-rune/mcp-rune/runtime/integrations/pgvector'
 import { assertMigrationsCurrent, type Feature } from '@mcp-rune/mcp-rune/db/migrations'
 
+<% if (hasHttp && !useStaticTokenAuth) { -%>
+import { type BackendConfig, configSchema, requireBackend } from '../config/schema.js'
+<% } else { -%>
 import { configSchema } from '../config/schema.js'
+<% } -%>
 import { closeDatabase, initDatabase } from './db.js'
 <% if (withDomain) { -%>
 import { createDomainRegistry } from './domain/registry.js'
@@ -47,6 +51,7 @@ interface AppConfig {
     clientId: string
     clientSecret: string
     scopes: string
+    backend: BackendConfig
   }
 <% } -%>
   database: { url: string | undefined }
@@ -176,6 +181,7 @@ export function createOAuthService({ redirectUri }: { redirectUri: string }): OA
     clientSecret: config.oauth.clientSecret,
     redirectUri,
     scopes: config.oauth.scopes,
+    backend: requireBackend(config.oauth.backend),
     isProduction
   })
 }
