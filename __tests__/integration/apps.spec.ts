@@ -91,7 +91,7 @@ beforeAll(() => {
 
 afterAll(() => {
   if (parentDir) rmSync(parentDir, { recursive: true, force: true })
-})
+}, 120_000)
 
 describe('an advanced project', () => {
   let projectDir: string
