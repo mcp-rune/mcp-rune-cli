@@ -132,6 +132,7 @@ function makeVars(answers: Answers): TemplateVars {
     transport,
     withAnalysis: Boolean(answers.withAnalysis),
     withDomain: Boolean(answers.withDomain),
+    withApps: Boolean(answers.apps),
     hasHttp,
     hasStdio: transport === 'stdio' || transport === 'both',
     useFlatRestConvention: answers.apiConvention === 'rest-flat',

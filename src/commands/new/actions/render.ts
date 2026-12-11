@@ -21,6 +21,7 @@ type Ctx = Pick<
   | 'tracing'
   | 'vectorStorage'
   | 'sharedModelAttrs'
+  | 'apps'
   | 'promptStrategies'
   | 'modelsRaw'
   | 'mcpRuneVersion'
@@ -50,6 +51,7 @@ export async function render(ctx: Ctx): Promise<void> {
         tracing: c.tracing,
         vectorStorage: c.vectorStorage,
         sharedModelAttrs: c.sharedModelAttrs,
+        apps: c.apps,
         promptStrategies: c.promptStrategies,
         models: c.modelsRaw,
         mcpRuneVersion: c.mcpRuneVersion,

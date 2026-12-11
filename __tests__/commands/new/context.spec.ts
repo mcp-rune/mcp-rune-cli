@@ -52,6 +52,12 @@ describe('assertAdvancedOnly', () => {
       /--tracing is only valid with --preset advanced/,
     );
   });
+
+  it('rejects --no-apps with --preset simple', () => {
+    expect(() => assertAdvancedOnly({ preset: 'simple', apps: false })).toThrow(
+      /--apps \/ --no-apps is only valid with --preset advanced/,
+    );
+  });
 });
 
 describe('buildNewContext', () => {

@@ -57,6 +57,8 @@ export function buildProgram(): Command {
     .option('--tracing <kind>', 'none (default) | langfuse (advanced only)')
     .option('--vector-storage', 'scaffold a vector storage hook stub (advanced only)')
     .option('--shared-model-attrs', 'scaffold a shared ModelLayer base class (advanced only)')
+    .option('--apps', "serve the framework's default MCP Apps (advanced only; the default)")
+    .option('--no-apps', 'scaffold without MCP Apps (advanced only)')
     .action(newCommand);
 
   const addCmd = program.command('add').description('Add components to an existing project');

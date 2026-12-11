@@ -1,62 +1,58 @@
-import { describe, expect, it } from 'vitest';
-import { apps } from '#src/commands/new/actions/apps.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const confirm = vi.hoisted(() => vi.fn());
+vi.mock('#src/core/prompts.js', () => ({ confirm }));
+
+const { apps } = await import('#src/commands/new/actions/apps.js');
+
+function advanced(overrides: { apps?: boolean; yes?: boolean } = {}) {
+  return {
+    scaffoldMode: 'preset' as const,
+    preset: 'advanced' as const,
+    apps: undefined as boolean | undefined,
+    yes: false,
+    ...overrides,
+  };
+}
 
 describe('apps action', () => {
-  it('skips when scaffoldMode is template', async () => {
-    const ctx = {
-      scaffoldMode: 'template' as const,
-      preset: undefined,
-      apiConvention: undefined,
-      apiClient: undefined,
-      searchAdapter: undefined,
-      yes: false,
-    };
-    await apps(ctx);
-    expect(ctx.apiConvention).toBeUndefined();
-    expect(ctx.apiClient).toBeUndefined();
-    expect(ctx.searchAdapter).toBeUndefined();
+  beforeEach(() => {
+    confirm.mockReset();
   });
 
-  it('skips when preset is simple', async () => {
-    const ctx = {
-      scaffoldMode: 'preset' as const,
-      preset: 'simple' as const,
-      apiConvention: undefined,
-      apiClient: undefined,
-      searchAdapter: undefined,
-      yes: false,
-    };
+  it('asks whether to serve the default MCP Apps, proposing yes', async () => {
+    confirm.mockResolvedValue(false);
+    const ctx = advanced();
+
     await apps(ctx);
-    expect(ctx.apiConvention).toBeUndefined();
+
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ initialValue: true }));
+    expect(ctx.apps).toBe(false);
   });
 
-  it('skips every prompt when --yes', async () => {
-    const ctx = {
-      scaffoldMode: 'preset' as const,
-      preset: 'advanced' as const,
-      apiConvention: undefined,
-      apiClient: undefined,
-      searchAdapter: undefined,
-      yes: true,
-    };
+  it('--apps or --no-apps answers the question without asking', async () => {
+    const ctx = advanced({ apps: false });
+
     await apps(ctx);
-    expect(ctx.apiConvention).toBeUndefined();
-    expect(ctx.apiClient).toBeUndefined();
-    expect(ctx.searchAdapter).toBeUndefined();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(ctx.apps).toBe(false);
   });
 
-  it('preserves values set by flags (custom convention/client/search pass through)', async () => {
-    const ctx = {
-      scaffoldMode: 'preset' as const,
-      preset: 'advanced' as const,
-      apiConvention: 'custom' as const,
-      apiClient: 'axios' as const,
-      searchAdapter: 'custom' as const,
-      yes: false,
-    };
+  it('leaves the preset default to --yes', async () => {
+    const ctx = advanced({ yes: true });
+
     await apps(ctx);
-    expect(ctx.apiConvention).toBe('custom');
-    expect(ctx.apiClient).toBe('axios');
-    expect(ctx.searchAdapter).toBe('custom');
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(ctx.apps).toBeUndefined();
+  });
+
+  it('asks nothing for the simple preset', async () => {
+    const ctx = { ...advanced(), preset: 'simple' as const };
+
+    await apps(ctx);
+
+    expect(confirm).not.toHaveBeenCalled();
   });
 });

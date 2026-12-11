@@ -78,6 +78,19 @@ describe('rune CLI flag registration', () => {
       expect(opts.searchAdapter).toBe('custom');
     });
 
+    it('leaves the apps answer to the wizard unless --apps or --no-apps is given', () => {
+      const parse = (argv: string[]) => {
+        const cmd = findCommand('new');
+        cmd.exitOverride();
+        cmd.action(() => {});
+        cmd.parse(['proj', ...argv], { from: 'user' });
+        return cmd.opts().apps;
+      };
+      expect(parse([])).toBeUndefined();
+      expect(parse(['--apps'])).toBe(true);
+      expect(parse(['--no-apps'])).toBe(false);
+    });
+
     it('--no-install / --no-git invert install/git defaults', () => {
       const cmd = findCommand('new');
       cmd.exitOverride();

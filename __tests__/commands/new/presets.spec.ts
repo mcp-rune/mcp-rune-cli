@@ -51,6 +51,7 @@ describe('presetDefaults', () => {
       transport: 'stdio',
       toolClasses: DEFAULT_TOOL_CLASSES,
       ...EXTENSION_DEFAULTS,
+      apps: false,
     });
   });
 
@@ -59,6 +60,7 @@ describe('presetDefaults', () => {
       transport: 'both',
       toolClasses: DEFAULT_TOOL_CLASSES,
       ...EXTENSION_DEFAULTS,
+      apps: true,
     });
   });
 

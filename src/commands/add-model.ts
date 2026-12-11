@@ -127,6 +127,7 @@ function makeVars(cwd: string, preset: Preset, models: Model[]): TemplateVars {
     transport: 'stdio',
     withAnalysis: false,
     withDomain: false,
+    withApps: false,
     hasHttp: false,
     hasStdio: true,
     useFlatRestConvention: false,

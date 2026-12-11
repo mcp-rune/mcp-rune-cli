@@ -1,4 +1,5 @@
 import { muted, strong } from '../../core/color.js';
+import { api } from './actions/api.js';
 import { apps } from './actions/apps.js';
 import { auth } from './actions/auth.js';
 import { database } from './actions/database.js';
@@ -42,6 +43,7 @@ export const PIPELINE: readonly PipelineEntry[] = [
   { step: prompts, chapter: 'Prompts' },
   { step: tools, chapter: 'Tools' },
   { step: apps, chapter: 'Apps' },
+  { step: api, chapter: 'API' },
   { step: layers, chapter: 'Layers' },
   { step: transport, chapter: 'Server' },
   { step: auth },

@@ -5,6 +5,9 @@
  * and scoped logging. Each phase gets a scoped child logger.
  */
 
+<% if (withApps) { -%>
+import { createDefaultAppRegistry } from '@mcp-rune/mcp-rune/apps'
+<% } -%>
 import { loadConfig, readPackageInfo, StartupTracker } from '@mcp-rune/mcp-rune/core'
 import { createPromptCache } from '@mcp-rune/mcp-rune/prompts'
 import { createServer as createServerFactory, type McpServerRequest } from '@mcp-rune/mcp-rune/server'
@@ -220,6 +223,15 @@ const toolRegistry = startup.phase('tools', 'Tools', (log) => {
   })
 })
 
+<% if (withApps) { -%>
+const appRegistry =
+  profile.apps === 'enabled'
+    ? startup.phase('apps', 'Apps', () =>
+        createDefaultAppRegistry({ modelClasses: MODEL_CLASSES, namespace: serverContext.namespace })
+      )
+    : undefined
+
+<% } -%>
 startup.done()
 
 export const mcpConfig = {
@@ -233,7 +245,12 @@ export const mcpConfig = {
       version: SERVER_VERSION,
       ...request,
       toolRegistry,
+<% if (withApps) { -%>
+      promptRegistry,
+      appRegistry
+<% } else { -%>
       promptRegistry
+<% } -%>
     })
   }
 }

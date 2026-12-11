@@ -26,6 +26,7 @@ interface PresetDefaults {
   tracing: TracingChoice;
   vectorStorage: boolean;
   sharedModelAttrs: boolean;
+  apps: boolean;
 }
 
 const BASE_TOOL_CLASSES: ToolClass[] = ['strategy', 'data', 'operations'];
@@ -58,11 +59,13 @@ const PRESETS: Record<Preset, PresetDefaults> = {
     transport: 'stdio',
     toolClasses: [...BASE_TOOL_CLASSES],
     ...EXTENSION_DEFAULTS,
+    apps: false,
   },
   advanced: {
     transport: 'both',
     toolClasses: [...BASE_TOOL_CLASSES],
     ...EXTENSION_DEFAULTS,
+    apps: true,
   },
 };
 
@@ -88,6 +91,7 @@ export interface ResolveInput {
   tracing?: TracingChoice;
   vectorStorage?: boolean;
   sharedModelAttrs?: boolean;
+  apps?: boolean;
   promptStrategies?: Record<string, PromptStrategyChoice>;
   models?: Model[] | string;
   mcpRuneVersion?: string;
