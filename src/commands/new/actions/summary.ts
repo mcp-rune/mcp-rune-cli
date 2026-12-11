@@ -22,6 +22,7 @@ type Ctx = Pick<
   | 'logger'
   | 'errorTracking'
   | 'tracing'
+  | 'apps'
   | 'modelsRaw'
   | 'template'
   | 'offlineTemplate'
@@ -79,6 +80,7 @@ function buildSummary(ctx: Ctx): SummaryLine[] {
   } else {
     lines.push({ label: 'Preset', value: accent(ctx.preset ?? 'simple') });
     if (ctx.preset === 'advanced') {
+      lines.push({ label: 'MCP Apps', value: ctx.apps === false ? 'none' : 'default apps' });
       lines.push({ label: 'Transport', value: ctx.transport ?? 'both' });
       lines.push({ label: 'Auth', value: ctx.serverAuth ?? 'oauth' });
       lines.push({ label: 'API convention', value: ctx.apiConvention ?? 'jsonapi' });

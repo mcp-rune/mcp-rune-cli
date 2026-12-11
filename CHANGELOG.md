@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **The advanced preset serves the MCP Apps its README promises.** A generated advanced project built only a tool and a prompt registry, so it served no app tool and no `ui://` view. Its `src/config.ts` now builds `createDefaultAppRegistry({ modelClasses: MODEL_CLASSES, namespace })` and passes it to `createServer` as `appRegistry`: the server lists `find_model_app`, `show_model_app`, `view_selection_app`, `new_model_app` and `edit_model_app` and serves each one's view, and the pickers join them once a model declares lookup fields. A profile whose `apps` is `disabled` (`agent`, `classify`) builds no app registry, as the generated README's profile table says.
+- **`--apps` / `--no-apps`.** The wizard's Apps chapter asks whether to serve the default apps, yes by default; `--no-apps` scaffolds without them, and either flag with the simple preset is refused. The API convention, API client and search adapter questions move to a chapter named API.
+- **The generated smoke test lists `find_model_app` and reads its view**, over an in-memory MCP client; a project with apps gets `@modelcontextprotocol/client` as a dev dependency for it.
+
+### Tests
+
+- `apps.spec.ts` scaffolds advanced projects through the CLI, installs them against the published framework and asks their stdio servers over MCP: the default app tools are listed, each app's view is served as an MCP App resource, the `agent` profile lists no app tool, and a `--no-apps` project lists none.
+- `scaffold-typecheck.spec.ts` adds an `advanced-no-apps` variant.
+
 ## [0.12.0] - 2026-12-11
 
 ### Fixed

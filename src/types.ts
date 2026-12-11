@@ -54,6 +54,7 @@ export interface Answers {
   tracing: TracingChoice;
   vectorStorage: boolean;
   sharedModelAttrs: boolean;
+  apps: boolean;
   promptStrategies: Record<string, PromptStrategyChoice>;
   models: Model[] | string | undefined;
   mcpRuneVersion?: string;
@@ -68,6 +69,7 @@ export interface TemplateVars {
   transport: Transport;
   withAnalysis: boolean;
   withDomain: boolean;
+  withApps: boolean;
   hasHttp: boolean;
   hasStdio: boolean;
   /** Derived booleans driving __only_if_<X>__ subtrees and EJS conditionals. */

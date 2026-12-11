@@ -1,0 +1,52 @@
+import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+<% if (withApps) { -%>
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
+<% } -%>
+import { describe, expect, it } from 'vitest'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+<% if (withApps) { -%>
+
+async function connect(): Promise<Client> {
+  process.env.MCP_PROFILE = 'full'
+  const { mcpConfig } = await import('../src/config.js')
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  const server = mcpConfig.createServer({
+    transport: 'stdio',
+    era: 'legacy',
+    client: { rendersViews: true },
+    getAccessToken: async () => 'smoke-token',
+    sessionId: undefined as never
+  })
+  await server.connect(serverTransport)
+  const client = new Client({ name: 'smoke', version: '0.0.0' })
+  await client.connect(clientTransport)
+  return client
+}
+<% } -%>
+
+describe('scaffold smoke', () => {
+  it('package.json declares the design-mandated scripts', async () => {
+    const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+    for (const name of ['start', 'test', 'typecheck', 'inspect']) {
+      expect(pkg.scripts[name], `missing script: ${name}`).toBeTypeOf('string')
+    }
+  })
+<% if (withApps) { -%>
+
+  it('the server lists find_model_app and serves its view', async () => {
+    const client = await connect()
+    const { tools } = await client.listTools()
+    const findModelApp = tools.find((tool) => tool.name === 'find_model_app')
+    const resourceUri = (findModelApp?._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri
+    expect(resourceUri).toBe('ui://<%= projectName %>/find-model-app')
+
+    const { contents } = await client.readResource({ uri: resourceUri! })
+    expect(contents[0]).toMatchObject({ uri: resourceUri, mimeType: 'text/html;profile=mcp-app' })
+    await client.close()
+  })
+<% } -%>
+})

@@ -125,6 +125,16 @@ describe('scaffold typecheck smoke', () => {
       }
     },
     {
+      name: 'advanced-no-apps',
+      answers: {
+        projectName: 'smoke-advanced-no-apps',
+        preset: 'advanced',
+        models: 'Book',
+        transport: 'both',
+        apps: false
+      }
+    },
+    {
       name: 'advanced-with-domain',
       answers: {
         projectName: 'smoke-advanced-with-domain',

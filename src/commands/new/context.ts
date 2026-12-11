@@ -45,6 +45,7 @@ export interface NewCommandOptions {
   tracing?: TracingChoice;
   vectorStorage?: boolean;
   sharedModelAttrs?: boolean;
+  apps?: boolean;
   dbSetup?: DbSetupChoice;
   databaseUrl?: string;
 }
@@ -92,6 +93,7 @@ export interface NewContext {
   tracing?: TracingChoice;
   vectorStorage?: boolean;
   sharedModelAttrs?: boolean;
+  apps?: boolean;
   promptStrategies?: Record<string, PromptStrategyChoice>;
   modelsRaw?: string;
   models?: Model[];
@@ -116,6 +118,7 @@ const EXTENSION_FLAG_NAMES = [
   ['vectorStorage', '--vector-storage'],
   ['sharedModelAttrs', '--shared-model-attrs'],
   ['toolClasses', '--tool-classes'],
+  ['apps', '--apps / --no-apps'],
 ] as const;
 
 const PRESET_ONLY_FLAGS = [
@@ -224,6 +227,7 @@ export function buildNewContext(
     tracing: opts.tracing,
     vectorStorage: opts.vectorStorage,
     sharedModelAttrs: opts.sharedModelAttrs,
+    apps: opts.apps,
     modelsRaw: opts.models,
     dbSetup: opts.dbSetup,
     databaseUrl: opts.databaseUrl,
