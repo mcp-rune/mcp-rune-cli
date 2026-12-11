@@ -96,7 +96,7 @@ rune inspect                Open MCP Inspector against the current project
 ## Presets
 
 - **simple** — stdio transport, no DB, CRUD on declared models. `npm install && npm run start:local`.
-- **advanced** — HTTP + OAuth, optional analysis (Docker pgvector), domain workflows, MCP Apps, profiles.
+- **advanced** — HTTP + OAuth, optional analysis (Docker pgvector), domain workflows, MCP Apps (the framework's default find, show, new and edit views, unless `--no-apps`), profiles.
 
 ### Database setup during `rune new`
 
@@ -119,6 +119,7 @@ Under `--yes`, the default is `docker`. Simple and advanced-without-analysis pro
 | Models to scaffold | both | comma list, e.g. `Book,Author` | (empty) | `--models` |
 | Prompt strategy *(per model)* | advanced | `default`, `custom` | `default` | (none) |
 | Tool classes to enable | advanced | `strategy`, `data`, `analysis`, `operations`, `domain` | `strategy, data, operations` | `--with-analysis`, `--with-domain` |
+| Serve the default MCP Apps? | advanced | yes / no | yes | `--apps`, `--no-apps` |
 | API convention? | advanced | `jsonapi`, `rest-flat`, `custom` | `jsonapi` | `--api-convention` |
 | API client? | advanced | `none`, `fetch`, `axios`, `custom` | `none` | `--api-client` |
 | Search adapter? | advanced | `none`, `ransack`, `custom` | `none` | `--search-adapter` |
