@@ -12,7 +12,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -139,9 +139,11 @@ describe('an advanced project', () => {
 
 describe('an advanced project scaffolded with --no-apps', () => {
   let client: Client
+  let projectDir: string
 
   beforeAll(async () => {
-    client = await connect(await scaffold(parentDir, 'without-apps', ['--no-apps']))
+    projectDir = await scaffold(parentDir, 'without-apps', ['--no-apps'])
+    client = await connect(projectDir)
   }, 600_000)
 
   afterAll(async () => {
@@ -153,5 +155,15 @@ describe('an advanced project scaffolded with --no-apps', () => {
 
     expect(tools.map((tool) => tool.name)).toContain('find_records')
     expect(tools.filter((tool) => DEFAULT_APP_TOOLS.includes(tool.name) || viewOf(tool))).toEqual([])
+  })
+
+  it('--no-apps scaffolds a README and profiles that do not say any profile serves apps', () => {
+    const readme = readFileSync(join(projectDir, 'README.md'), 'utf8')
+    const profiles = readFileSync(join(projectDir, 'src/profiles.ts'), 'utf8')
+
+    expect(readme).not.toMatch(/\|\s*enabled\s*\|/)
+    expect(readme).toContain('scaffolded without MCP Apps')
+    expect(profiles).not.toMatch(/apps enabled/)
+    expect(profiles).toContain('scaffolded without MCP Apps')
   })
 })

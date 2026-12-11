@@ -45,12 +45,23 @@ npm run db:down            # tear down
 
 Set `MCP_PROFILE` to control the exposed tool surface (same binary, different shape):
 
+<% if (withApps) { -%>
 | Profile    | Tools                              | Apps     |
 |------------|------------------------------------|----------|
 | `full`     | everything                         | enabled  |
 | `chat`     | hides raw-JSON data tools          | enabled  |
 | `agent`    | all                                | disabled |
 | `classify` | only `update_model`                | disabled |
+<% } else { -%>
+| Profile    | Tools                              |
+|------------|------------------------------------|
+| `full`     | everything                         |
+| `chat`     | hides raw-JSON data tools          |
+| `agent`    | all                                |
+| `classify` | only `update_model`                |
+
+This project was scaffolded without MCP Apps, so no profile serves an app.
+<% } -%>
 
 See `src/profiles.js`.
 

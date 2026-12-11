@@ -4,15 +4,24 @@
  * Selected at startup via MCP_PROFILE. Same image, same binary, different surface.
  *
  * - `full`     — everything (default).
+<% if (withApps) { -%>
  * - `chat`     — apps enabled; raw-JSON data tools hidden so the LLM doesn't echo
  *                records that an app has already rendered.
  * - `agent`    — apps disabled; data and action tools enabled for headless callers.
+<% } else { -%>
+ * - `chat`     — raw-JSON data tools hidden.
+ * - `agent`    — data and action tools enabled for headless callers.
+<% } -%>
  * - `classify` — only `update_model` is exposed (token-minimal classification).
  *
  * Each profile carries:
  *   - `tools`        — allowlist of tool names (null = all enabled tools)
  *   - `toolsExclude` — denylist applied after allowlist (null = no exclusions)
  *   - `apps`         — 'enabled' | 'disabled'
+<% if (!withApps) { -%>
+ *
+ * This project was scaffolded without MCP Apps, so `apps` has no effect.
+<% } -%>
  */
 
 export interface Profile {
