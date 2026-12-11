@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Fixed
 
 - **A scaffolded OAuth project starts.** `@mcp-rune/mcp-rune` 0.108.0 refuses to construct `HttpServer` in OAuth mode without a way to obtain a token for the backend, since the MCP authorization specification forbids passing on the client's token, and the OAuth template built its `OAuthService` with none. The template now reads `BACKEND_RESOURCE` or `BACKEND_AUDIENCE`, and optional `BACKEND_SCOPE`, into `oauth.backend` (`config/schema.ts`, `src/config.ts`); the server obtains a token for that backend by RFC 8693 token exchange. `.env.example` lists the three with what the authorization server must allow, and the HTTP server refuses to start with neither set, naming both variables (mcp-rune/mcp-rune#458).
+- **Upgrading an OAuth project scaffolded by an earlier CLI.** The CLI never regenerates an existing project, so one scaffolded with OAuth by 0.11.x or earlier fails at start with `HttpServer in OAuth mode needs a way to obtain a token for the backend` once it moves to `@mcp-rune/mcp-rune` 0.108.0. Moving it takes three changes: pass `backend` to its `OAuthService`, for example from `BACKEND_RESOURCE` or `BACKEND_AUDIENCE` as the generated `config/schema.ts` and `src/config.ts` do; allow its client the token-exchange grant at the authorization server; and drop its `_setAdapter` and `PostgresqlAdapter` imports. The framework's 0.108.0 Security entry covers the rest.
 
 ### Changed
 
