@@ -2,6 +2,14 @@
   "name": "@mcp-rune/create",
   "version": "0.12.0",
   "description": "Scaffolder for mcp-rune-based MCP servers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mcp-rune/mcp-rune-cli.git"
+  },
+  "homepage": "https://mcp-rune.dev",
+  "bugs": {
+    "url": "https://github.com/mcp-rune/mcp-rune-cli/issues"
+  },
   "type": "module",
   "bin": {
     "rune": "./bin/rune.js",
