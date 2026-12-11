@@ -49,7 +49,7 @@ export const configSchema = {
     url: {
       env: 'DATABASE_URL',
       sensitive: true,
-      doc: 'PostgreSQL connection string (optional; enables OAuth token persistence + analysis)',
+      doc: 'PostgreSQL connection string (optional; the analysis module stores its vectors here)',
     },
   },
 

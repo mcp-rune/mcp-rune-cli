@@ -33,4 +33,7 @@ const server = new HttpServer({
   corsOrigins: config.http.corsOrigins
 })
 
-server.start()
+server.start().catch((err: Error) => {
+  console.error('Server startup failed:', err.stack ?? err.message)
+  process.exit(1)
+})

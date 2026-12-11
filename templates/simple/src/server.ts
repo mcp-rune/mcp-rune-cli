@@ -9,4 +9,7 @@ const server = new StdioServer({
   mcp: mcpConfig
 })
 
-server.start()
+server.start().catch((err: Error) => {
+  console.error('Server startup failed:', err.stack ?? err.message)
+  process.exit(1)
+})
