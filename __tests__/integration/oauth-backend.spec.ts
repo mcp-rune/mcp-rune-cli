@@ -110,11 +110,18 @@ describe('scaffolded OAuth server', () => {
     if (projectDir) rmSync(projectDir, { recursive: true, force: true })
   })
 
-  it('an OAuth project is generated with the backend token source its server requires', async () => {
-    const outcome = await startServer(projectDir, { BACKEND_AUDIENCE: 'smoke-api' })
+  it.each([
+    { variable: 'BACKEND_AUDIENCE', value: 'smoke-api' },
+    { variable: 'BACKEND_RESOURCE', value: 'https://api.example.test' }
+  ])(
+    'an OAuth project naming its backend by $variable starts with the backend token source its server requires',
+    async ({ variable, value }) => {
+      const outcome = await startServer(projectDir, { [variable]: value })
 
-    expect(outcome).toEqual({ started: true })
-  }, 120_000)
+      expect(outcome).toEqual({ started: true })
+    },
+    120_000
+  )
 
   it('an OAuth configuration naming no backend resource or audience is refused with the variables to set', async () => {
     const outcome = await startServer(projectDir, {})
