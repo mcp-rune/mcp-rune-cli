@@ -37,6 +37,7 @@ describe('scaffold smoke', () => {
   })
 <% if (withApps) { -%>
 
+<% if (models.length > 0) { -%>
   it('the server lists find_model_app and serves its view', async () => {
     const client = await connect()
     const { tools } = await client.listTools()
@@ -48,5 +49,21 @@ describe('scaffold smoke', () => {
     expect(contents[0]).toMatchObject({ uri: resourceUri, mimeType: 'text/html;profile=mcp-app' })
     await client.close()
   })
+<% } else { -%>
+  // Which apps the framework offers a project with no model is the framework's to decide, so this
+  // names none: some listed tool must carry a view under this project's own ui:// scheme.
+  it('the server lists an app tool and serves its view', async () => {
+    const client = await connect()
+    const { tools } = await client.listTools()
+    const views = tools
+      .map((tool) => (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri)
+      .filter((uri): uri is string => Boolean(uri?.startsWith('ui://<%= projectName %>/')))
+    expect(views.length).toBeGreaterThan(0)
+
+    const { contents } = await client.readResource({ uri: views[0] })
+    expect(contents[0]).toMatchObject({ uri: views[0], mimeType: 'text/html;profile=mcp-app' })
+    await client.close()
+  })
+<% } -%>
 <% } -%>
 })

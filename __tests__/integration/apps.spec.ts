@@ -11,7 +11,6 @@
  * `@mcp-rune/mcp-rune`, and its stdio server is started and asked over MCP.
  */
 
-import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,6 +19,8 @@ import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
 import { buildProgram } from '#src/index.js'
+
+import { installFramework } from './helpers/install-framework.js'
 
 const APP_MIME_TYPE = 'text/html;profile=mcp-app'
 const DEFAULT_APP_TOOLS = [
@@ -56,10 +57,7 @@ async function scaffold(parentDir: string, name: string, flags: string[]): Promi
     process.chdir(originalCwd)
   }
   const projectDir = join(parentDir, name)
-  execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], {
-    cwd: projectDir,
-    stdio: 'pipe'
-  })
+  installFramework(projectDir)
   return projectDir
 }
 

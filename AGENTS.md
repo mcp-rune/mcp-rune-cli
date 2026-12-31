@@ -77,6 +77,8 @@ lands.
 - TypeScript is strict, with `verbatimModuleSyntax` on. Use `import type` for
   types that should not appear in the emitted JavaScript.
 - Tests run with vitest (`npm test`); build with `npm run build`.
+- The integration specs install the published framework. `MCP_RUNE_TARBALL=<path to an `npm pack` tarball> npm test` installs that tarball instead,
+  to check an unreleased framework (a relative path is read against the directory the command runs in).
 
 ## Example & template config layout
 
