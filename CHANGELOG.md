@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- **A scaffolded project lists `zod` in `dependencies`.** Both presets declare it at the range `@mcp-rune/mcp-rune` declares for it (`^4.4.2` for 0.108.0), so the `import { z } from 'zod'` of a custom tool's input schema resolves in a package manager that exposes only declared dependencies, and the project and the framework share one copy. `@modelcontextprotocol/ext-apps` is not added: only a hand-written app view imports it.
+
 ### Fixed
 
 - **The generated smoke test holds for an advanced project with no models.** It asserted `find_model_app` and its view whatever the project declared, but the framework's default branch offers that app only for a model it can search, so a project scaffolded with no `--models` failed its own `npm test`. A project with a model asserts `find_model_app` and its view as before; one with none names no app and asserts that some listed tool carries a view under the project's own `ui://<name>/` and that the view is served, so it does not depend on which apps the framework offers a project without models.
@@ -14,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - The integration specs install through one helper, which installs the tarball `MCP_RUNE_TARBALL` names instead of the published framework, so `MCP_RUNE_TARBALL=<path> npm test` runs the integration suite against an unreleased framework. A relative path is read against the directory the command runs in; a path that does not exist fails naming it.
 - `scaffold-typecheck.spec.ts` adds an `advanced-no-models` variant.
+- `scaffold-typecheck.spec.ts` checks that each preset lists `zod` at the range the installed framework declares, and that a tool importing `z` from `'zod'` typechecks in a project installed with npm's linked layout, where only declared dependencies resolve. The `simple` and `advanced-both` projects are installed once and shared by those checks and their variants.
 
 ## [0.13.0] - 2026-12-11
 
