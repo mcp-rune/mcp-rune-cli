@@ -9,12 +9,14 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { resolveAnswers } from '#src/commands/new/presets.js'
 import { renderTemplate } from '#src/render/copy-tree.js'
+
+import { installArgs } from './helpers/install-framework.js'
 
 const REPO_ROOT = new URL('../..', import.meta.url)
 
@@ -36,6 +38,7 @@ describe('scaffold typecheck smoke', () => {
   // past a single-variant smoke.
   const variants: Array<{
     name: string
+    title?: string
     answers: Parameters<typeof resolveAnswers>[0]
   }> = [
     {
@@ -135,6 +138,14 @@ describe('scaffold typecheck smoke', () => {
       }
     },
     {
+      name: 'advanced-no-models',
+      title: 'the advanced scaffold with no models passes its smoke test',
+      answers: {
+        projectName: 'smoke-advanced-no-models',
+        preset: 'advanced'
+      }
+    },
+    {
       name: 'advanced-with-domain',
       answers: {
         projectName: 'smoke-advanced-with-domain',
@@ -145,9 +156,9 @@ describe('scaffold typecheck smoke', () => {
     }
   ]
 
-  for (const { name, answers } of variants) {
+  for (const { name, title, answers } of variants) {
     const presetDir = answers.preset ?? 'simple'
-    it(`a ${name} project installs, type-checks, builds and passes its own tests`, async () => {
+    it(title ?? `a ${name} project installs, type-checks, builds and passes its own tests`, async () => {
       const outDir = mkdtempSync(join(tmpdir(), `rune-tc-${name}-`))
       try {
         const templateUrl = new URL(`templates/${presetDir}/`, REPO_ROOT)
@@ -158,11 +169,7 @@ describe('scaffold typecheck smoke', () => {
         // node-gyp toolchain. Those scripts aren't required to verify our
         // template typechecks against the published @mcp-rune/mcp-rune
         // typings — we only care that `tsc --noEmit` passes.
-        const install = exec(
-          'npm',
-          ['install', '--no-audit', '--no-fund', '--ignore-scripts'],
-          outDir
-        )
+        const install = exec('npm', installArgs(), outDir)
         if (install.status !== 0) {
           throw new Error(`npm install failed:\n${install.stdout}`)
         }
@@ -178,4 +185,22 @@ describe('scaffold typecheck smoke', () => {
       }
     }, 600_000)
   }
+  it('the advanced scaffold with a model asserts the find app and its resource', async () => {
+    const outDir = mkdtempSync(join(tmpdir(), 'rune-tc-smoke-model-'))
+    try {
+      const templateUrl = new URL('templates/advanced/', REPO_ROOT)
+      await renderTemplate(
+        templateUrl,
+        outDir,
+        resolveAnswers({ projectName: 'with-model', preset: 'advanced', models: 'Book' })
+      )
+
+      const smoke = readFileSync(join(outDir, 'test/smoke.test.ts'), 'utf8')
+      expect(smoke).toContain("tool.name === 'find_model_app'")
+      expect(smoke).toContain("toBe('ui://with-model/find-model-app')")
+      expect(smoke).toContain('client.readResource')
+    } finally {
+      rmSync(outDir, { recursive: true, force: true })
+    }
+  })
 })

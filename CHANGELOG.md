@@ -8,11 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
-- **The generated smoke test holds for an advanced project with no models.** It asserted `find_model_app` and its view whatever the project declared, but the framework's default branch offers that app only for a model it can search, so a project scaffolded with no `--models` failed its own `npm test` there. A project with a model asserts `find_model_app` and its view as before; one with none asserts `view_selection_app` and its view, which the framework lists with or without a model (verified against `@mcp-rune/mcp-rune` 0.108.0 and its default branch).
+- **The generated smoke test holds for an advanced project with no models.** It asserted `find_model_app` and its view whatever the project declared, but the framework's default branch offers that app only for a model it can search, so a project scaffolded with no `--models` failed its own `npm test`. A project with a model asserts `find_model_app` and its view as before; one with none names no app and asserts that some listed tool carries a view under the project's own `ui://<name>/` and that the view is served, so it does not depend on which apps the framework offers a project without models.
 
 ### Tests
 
-- `smoke-test.spec.ts` scaffolds an advanced project with no models, installs it and runs its own `npm test`, and checks that a project with a model asserts `find_model_app` and its resource. `MCP_RUNE_TARBALL` points the install at a packed framework instead of the published one.
+- The integration specs install through one helper, which installs the tarball `MCP_RUNE_TARBALL` names instead of the published framework, so `MCP_RUNE_TARBALL=<path> npm test` runs the integration suite against an unreleased framework. A relative path is read against the directory the command runs in; a path that does not exist fails naming it.
+- `scaffold-typecheck.spec.ts` adds an `advanced-no-models` variant.
 
 ## [0.13.0] - 2026-12-11
 

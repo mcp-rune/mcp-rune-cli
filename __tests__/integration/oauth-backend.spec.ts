@@ -10,7 +10,7 @@
  * project against the published `@mcp-rune/mcp-rune`.
  */
 
-import { execFileSync, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -18,6 +18,8 @@ import { join } from 'node:path'
 
 import { resolveAnswers } from '#src/commands/new/presets.js'
 import { renderTemplate } from '#src/render/copy-tree.js'
+
+import { installFramework } from './helpers/install-framework.js'
 
 const TEMPLATE_URL = new URL('../../templates/advanced/', import.meta.url)
 const BACKEND_VARIABLES = ['BACKEND_RESOURCE', 'BACKEND_AUDIENCE', 'BACKEND_SCOPE']
@@ -100,10 +102,7 @@ describe('scaffolded OAuth server', () => {
         serverAuth: 'oauth'
       })
     )
-    execFileSync('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], {
-      cwd: projectDir,
-      stdio: 'pipe'
-    })
+    installFramework(projectDir)
   }, 600_000)
 
   afterAll(() => {
