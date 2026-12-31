@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Fixed
+
+- **The generated smoke test holds for an advanced project with no models.** It asserted `find_model_app` and its view whatever the project declared, but the framework's default branch offers that app only for a model it can search, so a project scaffolded with no `--models` failed its own `npm test` there. A project with a model asserts `find_model_app` and its view as before; one with none asserts `view_selection_app` and its view, which the framework lists with or without a model (verified against `@mcp-rune/mcp-rune` 0.108.0 and its default branch).
+
+### Tests
+
+- `smoke-test.spec.ts` scaffolds an advanced project with no models, installs it and runs its own `npm test`, and checks that a project with a model asserts `find_model_app` and its resource. `MCP_RUNE_TARBALL` points the install at a packed framework instead of the published one.
+
 ## [0.13.0] - 2026-12-11
 
 ### Added
